@@ -21,15 +21,17 @@ flowchart TD
     D1 --"AES CBC"--> E1["compressed blob"]
     E1 --"remove BOM and zcat"--> F1["xml"]
     F1 --"root-&gt;Partition-&gt;Payload node, Type=FTL"--> G1["hex"]
-    G1 --"hex to binary"--> H1["cpio?"]
+    G1 --"hex to binary"--> H1["64-byte Motorola wrapper + 6PACK / FastLZ"]
+    H1 --"verify Adler-32 chunks and decompress"--> I1["Gemstones_Host_Dsp.cpio"]
 
     %% APP_UTILITIES
     C2 --"base64 decode"--> D2["encrypted blob"]
     D2 --"AES CBC"--> E2["compressed blob"]
     E2 --"remove BOM and zcat"--> F2["xml"]
     F2 --"root-&gt;Partition-&gt;Payload node, TYPE=FTL"--> G2["hex"]
-    G2 --"hex to binary"--> H2["Tuxera Reliance filesystem"]
-    H2 --"?"--> I2["shell scripts and ELF binaries"]
+    G2 --"hex to binary"--> H2["Sparse Reliance Nitro volume"]
+    H2 --"BE16 runs: bit15=data, low15=count of 2 KiB pages"--> I2["Nitro disk image"]
+    I2 --"?"--> J2["filesystem"]
 
     %% CONTROL_HEAD
     C3 --"base64 decode"--> D3["encrypted blob"]
@@ -75,7 +77,7 @@ flowchart TD
     D8 --"AES CBC"--> E8["compressed blob"]
     E8 --"remove BOM and zcat"--> F8["xml"]
     F8 --"root-&gt;Partition-&gt;Payload node, Type=FTL"--> G8["hex"]
-    G8 --"hex to binary"--> H8["FlashZap"]
+    G8 --"hex to binary"--> H8["64-byte Motorola wrapper + raw FlashZap ARM code"]
 
     %% CONFIGURATION
     C9 --"base64 decode"--> D9["encrypted blob"]
@@ -89,14 +91,16 @@ flowchart TD
     D10 --"AES CBC"--> E10["compressed blob"]
     E10 --"remove BOM and zcat"--> F10["xml"]
     F10 --"root-&gt;Partition-&gt;Payload node, Type=FTL"--> G10["hex"]
-    G10 --"hex to binary"--> H10["?"]
+    G10 --"hex to binary"--> H10["64-byte Motorola wrapper + 6PACK / FastLZ"]
+    H10 --"verify Adler-32 chunks and decompress"--> I10["Uncompressed ARM Linux Image"]
 
     %% ROOT_FILE_SYSTEM
     C11 --"base64 decode"--> D11["encrypted blob"]
     D11 --"AES CBC"--> E11["compressed blob"]
     E11 --"remove BOM and zcat"--> F11["xml"]
     F11 --"root-&gt;Partition-&gt;Payload node, Type=FTL"--> G11["hex"]
-    G11 --"hex to binary"--> H11["cpio?"]
+    G11 --"hex to binary"--> H11["64-byte Motorola wrapper + 6PACK / FastLZ"]
+    H11 --"verify Adler-32 chunks and decompress"--> I11["fs_initramfs_rfs.cpio"]
 
     %% PSDT
     C12 --"base64 decode"--> D12["encrypted blob"]
@@ -116,4 +120,3 @@ flowchart TD
     C14 --"base64 decode"--> D14["encrypted blob"]
     D14 --"AES CBC"--> E14["compressed blob"]
     E14 --"remove BOM and zcat"--> F14["srec &quot;SWINFOFFRDR&quot;, continuous 0xc0400000 through 0xc044a28c, final byte at 0xc044b0fa"]
-
