@@ -42,6 +42,30 @@ not tested
 ramloader is written using WRITEMEM, but READMEM is unsupported both in boot mode and normal mode
 old ramloader writes to 0x1040_0000, which returns invalid option
 new but wrong version ramloader writes to 0xc040_0000 successful, and BOOTJMPEXEC looks succesful too! can then unlock security!
+
+the bytes you send to BOOTJMPEXEC have to be a certain format - from copilot:
+```
+It expects a 48-byte trailer, with little-endian fields:
+
+Offset	Meaning
++0x00	Payload length, observed in official image
++0x04	Magic value 0xD2BAD9CB
++0x08	32-bit hash of the image, excluding the trailer
++0x10	Build/version label
+The hash is a modified Jenkins one-at-a-time hash, adding 10 after each byte’s mixing step. This particular check is not a public-key digital signature.
+
+Verified against the official RAM downloader:
+
+Stored and calculated hashes both equal 0x4D96671B.
+Changing a payload byte causes validation to fail.
+All 17 tests pass.
+```
+
+
+
+
+
+
 other partitions besides ramloader are written using FTL_ACCESS or FILE_ACCESS
 
 FTL type
