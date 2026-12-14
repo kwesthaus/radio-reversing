@@ -1,0 +1,23 @@
+flowchart TD
+    B1["Dropbear source"] & B2["dropbear-localoptions.h"] --> BP[/"ARM Linux musl toolchain"/] --> B["Dropbear binary"]
+    C["SSH keys"]
+    D["ram-ssh-start"]
+    A["Your radio or firmware update (should match installed version!)"]
+    A --> AP[/"backup/extract"/] --> A1["rootfs.cpio"] & A2["app.cpio"] & A3["kernel.Image"] & A4["l3.bin"] & A5["config.bin"]
+
+    B & C & D & A1 & A2 --> IP[/"initramfs.py"/] --> I["initramfs"]
+    E["ramstage source"] & G["Texas Instruments headers"] --> FP[/"arm-none-eabi toolchain (in build.py)"/] --> F["ramstage binary"]
+    A3 & A4 & I --"checksum"--> F
+    A5 --"ATAG information"--> F
+
+    I & A3 & F --> JP[/"build.py"/] --> J["package"]
+    J & K["XNL keys"] --> LP[/"run_boot.py + transport.py"/] --> L["Radio RAM"]
+
+    style AP fill:#dd8
+    style BP fill:#dd8
+    style IP fill:#dd8
+    style FP fill:#dd8
+    style JP fill:#dd8
+    style LP fill:#dd8
+
+    linkStyle 18,19,20,21 stroke:brown;
